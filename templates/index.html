@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeriTruth | Fake News Detector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-newspaper"></i> VeriTruth
+        </div>
+        <div class="theme-toggle" id="theme-toggle">
+            <i class="fa-solid fa-moon"></i>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="hero">
+            <h1 class="animate-in">Uncover the <span class="highlight">Truth</span></h1>
+            <p class="subtitle animate-in delay-1">Advanced AI-powered fake news detection system.</p>
+        </div>
+
+        <div class="card animate-in delay-2">
+            <div class="input-group">
+                <label for="news-text">Enter News Article</label>
+                <textarea id="news-text" placeholder="Paste the news content here to analyze..."></textarea>
+            </div>
+            
+            <button id="analyze-btn" class="btn-primary">
+                <span>Analyze Authenticity</span>
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+
+            <div id="result-container" class="result-container hidden">
+                <div class="loader hidden" id="loader"></div>
+                <div id="result-content" class="result-content hidden">
+                    <div class="icon-box" id="result-icon">
+                        <!-- Icon injected by JS -->
+                    </div>
+                    <h2 id="result-title">Title</h2>
+                    <p id="result-desc">Description</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 VeriTruth AI. Built for CDAC Project.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
