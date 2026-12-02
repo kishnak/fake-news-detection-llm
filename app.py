@@ -25,10 +25,11 @@ gemini_model = None
 if gemini_api_key:
     try:
         genai.configure(api_key=gemini_api_key)
-        # Find a suitable model
+        # Find a suitable text-capable Flash model (skip TTS/audio/image-only models)
         for m in genai.list_models():
             if 'generateContent' in m.supported_generation_methods:
-                if 'flash' in m.name:
+                name_lower = m.name.lower()
+                if 'flash' in name_lower and not any(x in name_lower for x in ('tts', 'audio', 'image', 'robotics')):
                     gemini_model = genai.GenerativeModel(m.name)
                     print(f"Gemini Model: {m.name}")
                     break
@@ -77,20 +78,31 @@ def call_llm(prompt):
         except Exception as e:
             print(f"Gemini failed: {e}")
     
-    # Fallback to Groq
+    # Fallback to Groq (try configured model, then active production models)
     if groq_client:
-        try:
-            print("Falling back to Groq...")
-            chat_completion = groq_client.chat.completions.create(
-                messages=[
-                    {"role": "user", "content": prompt}
-                ],
-                model="llama-3.3-70b-versatile",  # Fast and free
-            )
-            return chat_completion.choices[0].message.content.strip()
-        except Exception as e:
-            print(f"Groq failed: {e}")
-            raise e
+        groq_models = []
+        env_model = os.getenv("GROQ_MODEL", "").strip()
+        if env_model:
+            groq_models.append(env_model)
+        for m in ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"):
+            if m not in groq_models:
+                groq_models.append(m)
+
+        last_err = None
+        for model_name in groq_models:
+            try:
+                print(f"Falling back to Groq ({model_name})...")
+                chat_completion = groq_client.chat.completions.create(
+                    messages=[
+                        {"role": "user", "content": prompt}
+                    ],
+                    model=model_name,
+                )
+                return chat_completion.choices[0].message.content.strip()
+            except Exception as e:
+                print(f"Groq ({model_name}) failed: {e}")
+                last_err = e
+        raise last_err
     
     raise Exception("No LLM available. Please configure GEMINI_API_KEY or GROQ_API_KEY.")
 
